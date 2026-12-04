@@ -53,6 +53,8 @@ python -m pip install -r requirements.txt
 python -m unittest discover -s tests -v
 ```
 
+如果你用 VS Code 或 Cursor，请在编辑器里选中 `pm25` 对应的 Python 解释器，并确认运行命令的终端也激活了 `pm25`。可运行 `python -c "import sys; print(sys.executable)"` 核对路径。Windows 的 Anaconda Prompt 中，可用 `cd /d "D:\Projects\PM2.5_PredictionModel-main"` 切到项目目录，路径替换成自己的。若编辑器终端找不到 `conda`，可直接在已激活环境的 Anaconda Prompt 运行下列命令。
+
 18 项检查通过后，依次执行验证和测试。首次运行请选择空的输出目录。重新复现时，两条命令统一使用一个新目录。
 
 ```text
@@ -79,4 +81,4 @@ python predict_transformer.py --checkpoint "results/week18/runs/transformer/seed
 - [pipeline.py](pipeline.py) 负责数据读取、滑动窗口、日期划分和简单基线。
 - [sequence_training.py](sequence_training.py) 负责神经网络训练、早停和保存权重。模型结构见 [transformer_model.py](transformer_model.py) 与 [lstm_model.py](lstm_model.py)。
 - [run_final.py](run_final.py) 负责验证比较、方案冻结、最终测试和缺失审计。
-- Week 13 的[复现说明](docs/reproduction.md)、[验证结果](docs/stage4_results.md)和[误差分析](docs/stage5_error_analysis.md)记录阶段实验。续跑旧输出时应使用生成该输出的原代码版本，因为 `--resume` 会检查源文件指纹。
+- Week 13 的[复现说明](docs/reproduction.md)、[验证结果](docs/stage4_results.md)和[误差分析](docs/stage5_error_analysis.md)记录阶段实验。阶段复现说明也提供单模型训练、预测和旧结果续跑的入口。
