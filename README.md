@@ -2,7 +2,21 @@
 
 成都 PM2.5 AQI 次日预测课程项目。当前代码阶段使用 2021-07-01 至 2026-07-01（含首尾两日）的历史数据，以过去连续七天预测次日。
 
-当前已实现数据处理、两个简单 baseline，以及轻量级 Decoder-only Transformer 和小型 LSTM 的第一轮训练、验证与保存加载。WEEK 13 任务 1–5 已完成，包括小规模调参、三种子验证及误差分析。一页报告和代码提交材料已整理，PPT 按安排留待后续；测试集尚未评价。实验约定见 [docs/experiment_protocol.md](docs/experiment_protocol.md)。
+Week 18 在原有四模型流程上增加峰值加权对照、五种子验证、冻结方案后的测试评价，以及按月的缺失窗口审计。最终流程与结果见 [Week 18 实验记录](docs/week18_final.md)。下文的 Week 13 命令保留，用于复现阶段性验证实验。
+
+## Week 18 最终实验
+
+在配置好下文的 Python 环境并把数据放入 `data/` 后，在项目目录运行：
+
+```text
+python -m unittest discover -s tests
+python run_final.py validate --data "data/chengdu_20210701-20260701_sorted.xlsx" --output "results/week18"
+python run_final.py test --data "data/chengdu_20210701-20260701_sorted.xlsx" --output "results/week18"
+```
+
+第一条实验命令训练 25 次并保存 `plan.json`、`validation_metrics.csv` 与 `selection.json`。第二条核对代码、数据与权重的指纹，再生成 `test/metrics.csv`、`test/predictions.csv`、`test/missing_audit.csv` 与区间估计 `test/summary.json`。重复复现时给两条实验命令统一指定新的输出目录。
+
+Week 13 旧实验的 `--resume` 会核对训练代码指纹，如需续跑旧输出，应使用当时版本的代码。新建目录可从头复现旧流程。
 
 ## 已完成的数据与 baseline 流程
 
@@ -221,9 +235,9 @@ python analyze_validation.py --data "data/chengdu_20210701-20260701_sorted.xlsx"
 大幅变化阈值约为 44.8 个 AQI 点，来自训练期日变化的第 90 百分位。目标日的实际变化仅用于事后分组，不能作为预测输入。不能把整体 RMSE 较低表述为在所有日期或场景下都更好。
 
 
-## 还未完成的工作
+## Week 13 收尾记录
 
-- 最终测试：在最终评价方案完全固定后进行。
+- 最终测试的实际运行命令见本文开头的 Week 18 最终实验。
 - 如加入其他污染物，重新检查特征缺失，并使用相同评价日期比较。
 
 以上为后续计划。任务 2、3 的表格为首次实验，任务 4 的选定配置与多种子汇总见上文入口及 docs/stage4_results.md；所有结果仍为验证集结果。

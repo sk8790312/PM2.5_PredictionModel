@@ -113,7 +113,17 @@ def run(args, model_kind):
         model.train()
         for xb, yb in loader:
             optimizer.zero_grad(set_to_none=True)
-            loss = loss_fn(model(xb), yb)
+            prediction = model(xb)
+            weighting = getattr(args, 'weighting', None)
+            if weighting is None:
+                loss = loss_fn(prediction, yb)
+            else:
+                group, threshold, extra = weighting
+                value = yb * scale + mean
+                if group == 'rise':
+                    value = (yb - xb[:, -1, 0]) * scale
+                weights = 1 + extra * (value >= threshold).float()
+                loss = (weights * (prediction - yb).square()).mean() / weights.mean()
             loss.backward()
             nn.utils.clip_grad_norm_(model.parameters(), 1.0)
             optimizer.step()
